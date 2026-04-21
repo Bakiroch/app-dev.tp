@@ -1,3 +1,5 @@
+import 'package:appdev/screens/signup_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../components/my_textfield.dart';
 import '../components/my_buttons.dart';
@@ -63,14 +65,35 @@ class LoginScreen extends StatelessWidget {
                     SizedBox(height: 20),
                     MyElevatedButton(
                       buttonLabel: 'Login',
-                      onPressed: () {
-                        if (keyFormState.currentState!.validate()) {
-                          // ✅ إذا الـ validation نجح، نكمل
-                          Navigator.pushReplacementNamed(context, "HomeScreen");
-                        }
-                        // ❌ إذا فشل، الـ validator يرجع رسالة والـ Form يظهرها أوتوماتيك
-                      },
-                    ),
+// أضف هذا الاستيراد في الأعلى
+
+// داخل دالة onPressed لزر Login
+onPressed: () async {
+  if (keyFormState.currentState!.validate()) {
+    try {
+      // تسجيل الدخول
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: email.text.trim(),
+        password: password.text,
+      );
+
+      // تم حذف شرط التحقق من الإيميل -> الانتقال فوراً
+      Navigator.pushReplacementNamed(context, "HomeScreen");
+
+    } on FirebaseAuthException catch (e) {
+      // التعامل مع أخطاء تسجيل الدخول
+      if (e.code == 'user-not-found' || e.code == 'wrong-password') {
+        displayAToast("Invalid email or password.");
+      } else if (e.code == 'invalid-email') {
+        displayAToast("The email address is badly formtted.");
+      } else {
+        displayAToast(e.message ?? "Auth Error");
+      }
+    } catch (e) {
+      displayAToast("An unexpected error occurred.");
+    }
+  }
+},),
                     SizedBox(height: 30),
                     MyTextButton(buttonLabel: 'Forgote Password', onPressed: () {}),
                     Row(

@@ -41,8 +41,10 @@
 //   }
 // }
 
+import 'package:appdev/firebase_options.dart';
 import 'package:appdev/models/meal.dart';
 import 'package:appdev/models/meals_of_a_day.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/adapters.dart';
 import 'screens/home_screen.dart';
@@ -54,7 +56,9 @@ import 'screens/ingredients_ofa_meal_screen.dart';
 
 void main()async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+);
   // تهيئة Hive
   await Hive.initFlutter();
   

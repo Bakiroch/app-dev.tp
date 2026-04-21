@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../components/my_textfield.dart';
 import '../components/my_buttons.dart';
@@ -87,15 +88,31 @@ class SignupScreen extends StatelessWidget {
                 SizedBox(height: 20),
                 MyElevatedButton(
                   buttonLabel: 'Signup',
-                  onPressed: () {
-                    if (keyFormState.currentState!.validate()) {
-                      Navigator.pushReplacementNamed(context, "HomeScreen");
-                    } else {
-                      // print("Not Valide");
-                      displayAToast("Your entries are not valid");
-                    }
-                  },
-                ),
+onPressed: () async {
+  if (keyFormState.currentState!.validate()) {
+    try {
+      // إنشاء الحساب في فايربيز
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: emailController.text.trim(),
+        password: pwdController.text,
+      );
+
+      displayAToast("Account created successfully!");
+
+      // الانتقال مباشرة للصفحة الرئيسية
+      Navigator.pushReplacementNamed(context, "HomeScreen");
+      
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'weak-password') {
+        displayAToast("The password is too weak.");
+      } else if (e.code == 'email-already-in-use') {
+        displayAToast("This email is already in use.");
+      } else {
+        displayAToast(e.message ?? "Error occurred");
+      }
+    }
+  }
+},               ),
                 SizedBox(height: 15),
                 Text("OR"),
                 SizedBox(height: 15),
